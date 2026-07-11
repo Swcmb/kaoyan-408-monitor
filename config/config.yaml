@@ -15,24 +15,44 @@ keywords:
 
 # 监控的院校列表
 universities:
-  - name: "清华大学"
+  - name: "清华大学计算机系"
     url: "https://www.cs.tsinghua.edu.cn/info/1023/3001.htm"
-    css_selector: ""  # 留空则提取整个正文
+    css_selector: ""
 
-  - name: "北京大学"
+  - name: "北京大学研究生院"
     url: "https://admission.pku.edu.cn/"
     css_selector: ""
 
-  - name: "浙江大学"
+  - name: "浙江大学计算机学院"
     url: "https://www.cs.zju.edu.cn/csen/main.htm"
     css_selector: ""
 
-  - name: "上海交通大学"
+  - name: "上海交通大学计算机系"
     url: "https://www.cs.sjtu.edu.cn/index.html"
     css_selector: ""
 
-  - name: "南京大学"
+  - name: "南京大学计算机系"
     url: "https://cs.nju.edu.cn/"
+    css_selector: ""
+
+  - name: "复旦大学计算机学院"
+    url: "https://cs.fudan.edu.cn/"
+    css_selector: ""
+
+  - name: "中国科学技术大学计算机学院"
+    url: "http://cs.ustc.edu.cn/main.htm"
+    css_selector: ""
+
+  - name: "哈尔滨工业大学计算机学院"
+    url: "http://cs.hit.edu.cn/"
+    css_selector: ""
+
+  - name: "华中科技大学计算机学院"
+    url: "http://cs.hust.edu.cn/"
+    css_selector: ""
+
+  - name: "武汉大学计算机学院"
+    url: "https://cs.whu.edu.cn/"
     css_selector: ""
 
 # 邮件通知配置(可选,留空则只输出控制台)

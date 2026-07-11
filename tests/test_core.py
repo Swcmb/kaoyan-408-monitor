@@ -154,7 +154,27 @@ class TestConfig(unittest.TestCase):
         cfg = load_config(cfg_path)
         self.assertGreater(len(cfg.universities), 0)
         self.assertIn("408", cfg.keywords)
+        # 默认未启用邮件(无环境变量时)
         self.assertFalse(cfg.email.enabled)
+
+    def test_env_overrides_email(self):
+        """环境变量应覆盖邮件配置"""
+        cfg_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "config", "config.yaml",
+        )
+        os.environ["KAOYAN_SMTP_USER"] = "test@qq.com"
+        os.environ["KAOYAN_SMTP_HOST"] = "smtp.qq.com"
+        os.environ["KAOYAN_NOTIFY_TO"] = "a@x.com,b@x.com"
+        try:
+            cfg = load_config(cfg_path)
+            self.assertTrue(cfg.email.enabled)
+            self.assertEqual(cfg.email.smtp_user, "test@qq.com")
+            self.assertEqual(cfg.email.smtp_host, "smtp.qq.com")
+            self.assertEqual(cfg.email.to_addrs, ["a@x.com", "b@x.com"])
+        finally:
+            for k in ("KAOYAN_SMTP_USER", "KAOYAN_SMTP_HOST", "KAOYAN_NOTIFY_TO"):
+                os.environ.pop(k, None)
 
 
 if __name__ == "__main__":

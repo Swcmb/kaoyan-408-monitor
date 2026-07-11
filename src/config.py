@@ -46,8 +46,18 @@ class Config:
     db_path: str = "data/monitor.db"
 
 
+def _env(name: str, default: str = "") -> str:
+    """读取环境变量,便于在CI中通过Secrets覆盖配置"""
+    return os.environ.get(name, default)
+
+
 def load_config(config_path: str) -> Config:
     """加载YAML配置文件并返回Config对象
+
+    环境变量(优先级高于配置文件,用于CI/Secrets注入):
+      KAOYAN_SMTP_HOST / KAOYAN_SMTP_USER / KAOYAN_SMTP_PASS
+      KAOYAN_SMTP_PORT / KAOYAN_NOTIFY_TO (逗号分隔多个收件人)
+      KAOYAN_EMAIL_ENABLED (1/true 启用)
 
     :param config_path: 配置文件路径
     :return: Config对象
@@ -70,16 +80,23 @@ def load_config(config_path: str) -> Config:
         for u in raw.get("universities", [])
     ]
 
-    # 解析邮件配置
+    # 解析邮件配置(支持环境变量覆盖)
     email_raw = raw.get("email", {})
+    smtp_user = _env("KAOYAN_SMTP_USER", email_raw.get("smtp_user", ""))
+    smtp_host = _env("KAOYAN_SMTP_HOST", email_raw.get("smtp_host", ""))
+    # 当环境变量提供了凭证时,自动启用邮件
+    env_enabled = _env("KAOYAN_EMAIL_ENABLED", "").lower() in ("1", "true", "yes")
     email = EmailConfig(
-        enabled=bool(email_raw.get("enabled", False)),
-        smtp_host=email_raw.get("smtp_host", ""),
-        smtp_port=int(email_raw.get("smtp_port", 465)),
-        smtp_user=email_raw.get("smtp_user", ""),
-        smtp_pass=email_raw.get("smtp_pass", ""),
-        from_addr=email_raw.get("from_addr", ""),
-        to_addrs=list(email_raw.get("to_addrs", []) or []),
+        enabled=bool(email_raw.get("enabled", False)) or env_enabled or bool(smtp_user),
+        smtp_host=smtp_host,
+        smtp_port=int(_env("KAOYAN_SMTP_PORT", str(email_raw.get("smtp_port", 465)))),
+        smtp_user=smtp_user,
+        smtp_pass=_env("KAOYAN_SMTP_PASS", email_raw.get("smtp_pass", "")),
+        from_addr=email_raw.get("from_addr", "") or smtp_user,
+        to_addrs=(
+            [s for s in _env("KAOYAN_NOTIFY_TO", "").split(",") if s]
+            or list(email_raw.get("to_addrs", []) or [])
+        ),
     )
 
     # 解析爬虫配置
@@ -90,7 +107,7 @@ def load_config(config_path: str) -> Config:
         delay=float(crawler_raw.get("delay", 1.0)),
         user_agent=crawler_raw.get(
             "user_agent",
-            "Mozilla/5.0 (compatible; KaoyanMonitor/1.0)",
+            "Mozilla/5.0 (compatible; KaoyanMonitor/2.0)",
         ),
     )
 

@@ -4,6 +4,7 @@ import os
 import sys
 import argparse
 import logging
+from logging.handlers import RotatingFileHandler
 from typing import List
 
 # 支持作为模块或脚本运行
@@ -18,14 +19,35 @@ else:
 from src.comparator import ChangeResult
 
 
-def setup_logging(verbose: bool = False):
-    """配置日志"""
+def setup_logging(verbose: bool = False, log_file: str = ""):
+    """配置日志(控制台 + 可选文件轮转)
+
+    :param verbose: 是否启用DEBUG级别
+    :param log_file: 日志文件路径,留空则仅输出控制台
+    """
     level = logging.DEBUG if verbose else logging.INFO
-    logging.basicConfig(
-        level=level,
-        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    fmt = logging.Formatter(
+        "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
+    root = logging.getLogger()
+    root.setLevel(level)
+    # 清理已有handler,避免重复
+    root.handlers.clear()
+
+    # 控制台handler
+    console = logging.StreamHandler()
+    console.setFormatter(fmt)
+    root.addHandler(console)
+
+    # 文件handler(轮转,单文件1MB,保留3份)
+    if log_file:
+        os.makedirs(os.path.dirname(log_file) or ".", exist_ok=True)
+        file_h = RotatingFileHandler(
+            log_file, maxBytes=1_000_000, backupCount=3, encoding="utf-8",
+        )
+        file_h.setFormatter(fmt)
+        root.addHandler(file_h)
 
 
 def run_once(config_path: str, db_path: str = "",
@@ -124,9 +146,14 @@ def main():
         action="store_true",
         help="启用详细日志",
     )
+    parser.add_argument(
+        "--log-file",
+        default="logs/kaoyan.log",
+        help="日志文件路径(默认: logs/kaoyan.log,留空则仅控制台)",
+    )
     args = parser.parse_args()
 
-    setup_logging(args.verbose)
+    setup_logging(args.verbose, args.log_file)
 
     # 切换到项目根目录,保证相对路径生效
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
