@@ -210,6 +210,244 @@ universities:
     url: "https://yz.chsi.com.cn/kyzx/kydt/"
     css_selector: ""
 
+  # ========== 第二批新增院校(2025-2027改考408,按地区分类) ==========
+
+  # --- 华北地区 ---
+  - name: "南开大学软件学院(改考408)"
+    url: "https://software.nankai.edu.cn/"
+    css_selector: ""
+
+  - name: "天津工业大学软件学院(改考408)"
+    url: "https://cs.tiangong.edu.cn/"
+    css_selector: ""
+
+  - name: "天津科技大学计算机学院(改考408)"
+    url: "https://jiis.tust.edu.cn/"
+    css_selector: ""
+
+  - name: "河北经贸大学计算机中心(改考408)"
+    url: "https://jwxt.heuet.edu.cn/"
+    css_selector: ""
+
+  - name: "石家庄铁道大学信息学院(改考408)"
+    url: "https://www.stdu.edu.cn/xxxy/"
+    css_selector: ""
+
+  - name: "内蒙古工业大学信息工程学院(改考408)"
+    url: "https://imut.edu.cn/"
+    css_selector: ""
+
+  - name: "北京电子科技学院(改考408)"
+    url: "https://www.besti.edu.cn/"
+    css_selector: ""
+
+  - name: "北京工业大学计算机学院(改考408)"
+    url: "https://bjut.edu.cn/"
+    css_selector: ""
+
+  - name: "中国矿业大学计算机学院(改考408)"
+    url: "https://cs.cumt.edu.cn/"
+    css_selector: ""
+
+  - name: "华北电力大学控制与计算机工程学院(改考408)"
+    url: "https://ncepu.edu.cn/"
+    css_selector: ""
+
+  # --- 东北地区 ---
+  - name: "东北林业大学计算机与控制工程学院(改考408)"
+    url: "https://cec.nefu.edu.cn/"
+    css_selector: ""
+
+  - name: "大连海洋大学信息工程学院(改考408)"
+    url: "https://ie.dlou.edu.cn/"
+    css_selector: ""
+
+  - name: "东北电力大学信息工程学院(改考408)"
+    url: "https://iee.nedu.edu.cn/"
+    css_selector: ""
+
+  - name: "东北师范大学信息科学与技术学院(改考408)"
+    url: "https://ist.nenu.edu.cn/"
+    css_selector: ""
+
+  # --- 华东地区 ---
+  - name: "西北工业大学计算机学院(改考408)"
+    url: "https://jsj.nwpu.edu.cn/"
+    css_selector: ""
+
+  - name: "西北工业大学研招网(改考408)"
+    url: "https://yzb.nwpu.edu.cn/"
+    css_selector: ""
+
+  - name: "东南大学计算机科学与工程学院(改考408)"
+    url: "https://cse.seu.edu.cn/"
+    css_selector: ""
+
+  - name: "东南大学研招网(改考408)"
+    url: "https://yzb.seu.edu.cn/"
+    css_selector: ""
+
+  - name: "华东理工大学信息科学与工程学院(改考408)"
+    url: "https://cise.ecust.edu.cn/"
+    css_selector: ""
+
+  - name: "华东理工大学研究生院(改考408)"
+    url: "https://gschool.ecust.edu.cn/"
+    css_selector: ""
+
+  - name: "南京理工大学网络空间安全学院(改考408)"
+    url: "https://cse.njust.edu.cn/"
+    css_selector: ""
+
+  - name: "南京农业大学人工智能学院(改考408)"
+    url: "https://ai.njau.edu.cn/"
+    css_selector: ""
+
+  - name: "河海大学计算机与软件学院(改考408)"
+    url: "https://cs.hhu.edu.cn/"
+    css_selector: ""
+
+  - name: "苏州科技大学电子与信息工程学院(改考408)"
+    url: "https://ei.usts.edu.cn/"
+    css_selector: ""
+
+  - name: "浙江理工大学信息学院(改考408)"
+    url: "https://info.zstu.edu.cn/"
+    css_selector: ""
+
+  - name: "同济大学软件学院(改考408)"
+    url: "https://sse.tongji.edu.cn/"
+    css_selector: ""
+
+  - name: "杭州电子科技大学计算机学院(改考408)"
+    url: "https://computer.hdu.edu.cn/"
+    css_selector: ""
+
+  - name: "浙江师范大学数理医学院(改考408)"
+    url: "https://mpjy.zjnu.edu.cn/"
+    css_selector: ""
+
+  - name: "安徽理工大学数学与大数据学院(改考408)"
+    url: "https://mcs.aust.edu.cn/"
+    css_selector: ""
+
+  - name: "安徽师范大学计算机学院(改考408)"
+    url: "https://jsjxy.ahnu.edu.cn/"
+    css_selector: ""
+
+  # --- 华中地区 ---
+  - name: "西安交通大学网络空间安全学院(改考408)"
+    url: "https://cyber.xjtu.edu.cn/"
+    css_selector: ""
+
+  - name: "中北大学软件学院(改考408)"
+    url: "https://sw.nuc.edu.cn/"
+    css_selector: ""
+
+  - name: "河南大学计算机学院(改考408)"
+    url: "https://cs.henu.edu.cn/"
+    css_selector: ""
+
+  - name: "山西大学计算机学院(改考408)"
+    url: "https://cs.sxu.edu.cn/"
+    css_selector: ""
+
+  # --- 华南地区 ---
+  - name: "厦门大学信息学院(改考408)"
+    url: "https://info.xmu.edu.cn/"
+    css_selector: ""
+
+  - name: "福州大学计算机与大数据学院(改考408)"
+    url: "https://cs.fzu.edu.cn/"
+    css_selector: ""
+
+  - name: "福建师范大学计算机与网络空间安全学院(改考408)"
+    url: "https://ccs.fjnu.edu.cn/"
+    css_selector: ""
+
+  - name: "华侨大学计算机科学与技术学院(改考408)"
+    url: "https://cs.hqu.edu.cn/"
+    css_selector: ""
+
+  - name: "福建农林大学计算机与信息学院(改考408)"
+    url: "https://cist.fafu.edu.cn/"
+    css_selector: ""
+
+  - name: "集美大学计算机工程学院(改考408)"
+    url: "https://cec.jmu.edu.cn/"
+    css_selector: ""
+
+  - name: "闽南师范大学计算机学院(改考408)"
+    url: "https://jsj.mnnu.edu.cn/"
+    css_selector: ""
+
+  - name: "福建理工大学信息科学与工程学院(改考408)"
+    url: "https://is.fjut.edu.cn/"
+    css_selector: ""
+
+  - name: "厦门理工学院计算机学院(改考408)"
+    url: "https://jsj.xmut.edu.cn/"
+    css_selector: ""
+
+  - name: "广州大学计算机科学与网络工程学院(改考408)"
+    url: "https://scst.gzhu.edu.cn/"
+    css_selector: ""
+
+  # --- 西南地区 ---
+  - name: "重庆邮电大学计算机科学与技术学院(改考408)"
+    url: "https://cs.cqupt.edu.cn/"
+    css_selector: ""
+
+  - name: "贵州大学计算机科学与技术学院(改考408)"
+    url: "https://cs.gzu.edu.cn/"
+    css_selector: ""
+
+  # --- 西北地区 ---
+  - name: "西安邮电大学计算机学院(改考408)"
+    url: "https://cs.xupt.edu.cn/"
+    css_selector: ""
+
+  - name: "西安工业大学计算机科学与工程学院(改考408)"
+    url: "https://cs.xatu.edu.cn/"
+    css_selector: ""
+
+  # --- 其他新改考院校 ---
+  - name: "北京农学院研究生院(改考408)"
+    url: "https://yjsy.bua.edu.cn/"
+    css_selector: ""
+
+  - name: "河北大学计算机科学与技术学院(改考408)"
+    url: "https://cs.hbu.edu.cn/"
+    css_selector: ""
+
+  - name: "河北工程大学信息与电气工程学院(改考408)"
+    url: "https://idc.hebeu.edu.cn/"
+    css_selector: ""
+
+  - name: "山东中医药大学理工学院(改考408)"
+    url: "https://lgxy.sdutcm.edu.cn/"
+    css_selector: ""
+
+  - name: "国际关系学院网络空间安全学院(改考408)"
+    url: "https://www.uir.edu.cn/"
+    css_selector: ""
+
+  - name: "南京审计大学信息工程学院(改考408)"
+    url: "https://ie.nau.edu.cn/"
+    css_selector: ""
+
+  - name: "南京工业大学计算机科学与技术学院(改考408)"
+    url: "https://scst.njtech.edu.cn/"
+    css_selector: ""
+
+  - name: "江苏师范大学计算机科学与技术学院(改考408)"
+    url: "https://jsjxy.jsnu.edu.cn/"
+    css_selector: ""
+
+  - name: "淮阴工学院计算机工程学院(改考408)"
+    url: "https://jsj.hyit.edu.cn/"
+    css_selector: ""
+
   - name: "研招网2026研考动向(改考通知)"
     url: "https://yz.chsi.com.cn/kyzx/kydt/202507/20250721/2293395768.html"
     css_selector: ""
