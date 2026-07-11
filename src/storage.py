@@ -51,9 +51,10 @@ class Storage:
         :return: 最近哈希,无历史返回None
         """
         with sqlite3.connect(self.db_path) as conn:
+            # 按 id 倒序(自增主键,比时间戳更可靠,避免同秒插入排序不稳)
             row = conn.execute(
                 "SELECT content_hash FROM snapshots "
-                "WHERE url = ? ORDER BY fetched_at DESC LIMIT 1",
+                "WHERE url = ? ORDER BY id DESC LIMIT 1",
                 (url,),
             ).fetchone()
         return row[0] if row else None
@@ -88,7 +89,7 @@ class Storage:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT * FROM snapshots WHERE url = ? "
-                "ORDER BY fetched_at DESC LIMIT ?",
+                "ORDER BY id DESC LIMIT ?",
                 (url, limit),
             ).fetchall()
         return [dict(r) for r in rows]
