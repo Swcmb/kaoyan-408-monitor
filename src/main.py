@@ -1,66 +1,69 @@
-"""主程序入口 - 编排配置、爬取、检测、通知、存储"""
+"""主程序入口 - 编排配置、爬取、检测,JSON存储哈希"""
 
 import os
 import sys
+import json
 import argparse
 import logging
-from logging.handlers import RotatingFileHandler
-from typing import List
+from typing import List, Dict
 
 # 支持作为模块或脚本运行
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from src import config as config_mod
-    from src import crawler, comparator, storage, notifier, reporter, differ, webhook
+    from src import crawler, comparator
 else:
     from . import config as config_mod
-    from . import crawler, comparator, storage, notifier, reporter, differ, webhook
+    from . import crawler, comparator
 
 from src.comparator import ChangeResult
 
 
-def setup_logging(verbose: bool = False, log_file: str = ""):
-    """配置日志(控制台 + 可选文件轮转)
-
-    :param verbose: 是否启用DEBUG级别
-    :param log_file: 日志文件路径,留空则仅输出控制台
-    """
+def setup_logging(verbose: bool = False):
+    """配置日志"""
     level = logging.DEBUG if verbose else logging.INFO
-    fmt = logging.Formatter(
-        "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s [%(levelname)s] %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
-    root = logging.getLogger()
-    root.setLevel(level)
-    # 清理已有handler,避免重复
-    root.handlers.clear()
-
-    # 控制台handler
-    console = logging.StreamHandler()
-    console.setFormatter(fmt)
-    root.addHandler(console)
-
-    # 文件handler(轮转,单文件1MB,保留3份)
-    if log_file:
-        os.makedirs(os.path.dirname(log_file) or ".", exist_ok=True)
-        file_h = RotatingFileHandler(
-            log_file, maxBytes=1_000_000, backupCount=3, encoding="utf-8",
-        )
-        file_h.setFormatter(fmt)
-        root.addHandler(file_h)
 
 
-def run_once(config_path: str, db_path: str = "",
-             force_email: bool = False) -> List[ChangeResult]:
+def load_hashes(path: str) -> Dict[str, str]:
+    """加载历史哈希映射 {url: hash}
+
+    :param path: JSON文件路径
+    :return: 哈希字典,文件不存在返回空字典
+    """
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError):
+        logging.warning("哈希文件读取失败,视为空: %s", path)
+        return {}
+
+
+def save_hashes(path: str, hashes: Dict[str, str]) -> None:
+    """保存哈希映射到JSON文件
+
+    :param path: JSON文件路径
+    :param hashes: 哈希字典
+    """
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(hashes, f, ensure_ascii=False, indent=2)
+
+
+def run_once(config_path: str) -> List[ChangeResult]:
     """执行一次完整监控流程
 
     :param config_path: 配置文件路径
-    :param db_path: 数据库路径(覆盖配置)
-    :param force_email: 是否强制发送邮件
     :return: 变更检测结果列表
     """
     cfg = config_mod.load_config(config_path)
-    db = storage.Storage(db_path or cfg.db_path)
+    hashes = load_hashes(cfg.hashes_path)
     results: List[ChangeResult] = []
 
     for uni in cfg.universities:
@@ -75,77 +78,82 @@ def run_once(config_path: str, db_path: str = "",
         )
 
         if html is None:
-            result = ChangeResult(
-                university=uni.name,
-                url=uni.url,
-                is_changed=False,
-                is_new=False,
-                error="抓取失败",
-            )
-            results.append(result)
+            results.append(ChangeResult(
+                university=uni.name, url=uni.url,
+                is_changed=False, is_new=False, error="抓取失败",
+            ))
             logging.warning("抓取失败: %s", uni.name)
             continue
 
         text = crawler.extract_text(html, uni.css_selector)
-        old_hash = db.get_last_hash(uni.url)
-        old_content = db.get_last_content(uni.url) if old_hash else ""
+        old_hash = hashes.get(uni.url, "")
         result = comparator.compare(
             university=uni.name,
             url=uni.url,
             new_text=text,
-            old_hash=old_hash or "",
+            old_hash=old_hash,
             keywords=cfg.keywords,
         )
-
-        # 变更时计算差分摘要
-        if result.is_changed and old_content:
-            _, added_lines = differ.compute_diff(old_content, text)
-            result.diff_summary = differ.summarize_changes(added_lines)
-            logging.info("变更摘要:\n%s", result.diff_summary)
-
         results.append(result)
 
-        # 保存快照
-        db.save_snapshot(
-            url=uni.url,
-            university_name=uni.name,
-            content_hash=result.new_hash,
-            content=text,
-        )
+        # 更新哈希映射
+        hashes[uni.url] = result.new_hash
 
         if result.is_changed:
             logging.warning("检测到变更: %s", uni.name)
         elif result.is_new:
             logging.info("首次监控: %s", uni.name)
 
-    # 输出报告
-    report = notifier.format_console(results)
-    print(report)
+    # 保存最新哈希
+    save_hashes(cfg.hashes_path, hashes)
 
-    # 生成静态HTML仪表盘
-    try:
-        report_path = reporter.generate_report(results, db)
-        logging.info("HTML报告已生成: %s", report_path)
-    except Exception as e:
-        logging.error("报告生成失败: %s", e)
-
-    # 发送邮件
-    if force_email or cfg.email.enabled:
-        notifier.send_email(cfg.email, results)
-
-    # 发送Webhook通知(钉钉/企业微信/Telegram)
-    wh = cfg.webhooks
-    if wh.dingtalk or wh.wechat_work or wh.telegram:
-        webhook.notify_webhooks(
-            {
-                "dingtalk": wh.dingtalk,
-                "wechat_work": wh.wechat_work,
-                "telegram": wh.telegram,
-            },
-            results,
-        )
+    # 直接输出结果到控制台
+    print(format_output(results))
 
     return results
+
+
+def format_output(results: List[ChangeResult]) -> str:
+    """格式化控制台输出
+
+    :param results: 检测结果列表
+    :return: 格式化文本
+    """
+    if not results:
+        return "本次无监控结果。"
+
+    lines = ["=" * 60, "考研院校改考监控报告", "=" * 60]
+    changed = [r for r in results if r.is_changed]
+    new = [r for r in results if r.is_new]
+    failed = [r for r in results if r.error]
+    unchanged = [r for r in results
+                 if not r.is_changed and not r.is_new and not r.error]
+
+    if changed:
+        lines.append("\n【变更告警】共 %d 项" % len(changed))
+        for r in changed:
+            kws = ", ".join(r.keyword_hits) or "无"
+            lines.append("  - %s" % r.university)
+            lines.append("    URL: %s" % r.url)
+            lines.append("    命中关键词: %s" % kws)
+
+    if new:
+        lines.append("\n【首次监控】共 %d 项" % len(new))
+        for r in new:
+            kws = ", ".join(r.keyword_hits) or "无"
+            lines.append("  - %s (%s)" % (r.university, r.url))
+            lines.append("    命中关键词: %s" % kws)
+
+    if failed:
+        lines.append("\n【抓取失败】共 %d 项" % len(failed))
+        for r in failed:
+            lines.append("  - %s: %s" % (r.university, r.error))
+
+    if unchanged:
+        lines.append("\n【无变化】共 %d 项" % len(unchanged))
+
+    lines.append("\n" + "=" * 60)
+    return "\n".join(lines)
 
 
 def main():
@@ -159,40 +167,21 @@ def main():
         help="配置文件路径(默认: config/config.yaml)",
     )
     parser.add_argument(
-        "-d", "--db",
-        default="",
-        help="SQLite数据库路径(默认使用配置)",
-    )
-    parser.add_argument(
-        "--notify-email",
-        action="store_true",
-        help="强制发送邮件通知(即使配置未启用)",
-    )
-    parser.add_argument(
         "-v", "--verbose",
         action="store_true",
         help="启用详细日志",
     )
-    parser.add_argument(
-        "--log-file",
-        default="logs/kaoyan.log",
-        help="日志文件路径(默认: logs/kaoyan.log,留空则仅控制台)",
-    )
     args = parser.parse_args()
 
-    setup_logging(args.verbose, args.log_file)
+    setup_logging(args.verbose)
 
     # 切换到项目根目录,保证相对路径生效
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     os.chdir(project_root)
 
-    results = run_once(
-        config_path=args.config,
-        db_path=args.db,
-        force_email=args.notify_email,
-    )
+    results = run_once(config_path=args.config)
 
-    # 退出码:有变更返回0(正常),全部失败返回1
+    # 全部失败时返回非零退出码
     failed_count = sum(1 for r in results if r.error)
     if failed_count == len(results) and results:
         sys.exit(1)

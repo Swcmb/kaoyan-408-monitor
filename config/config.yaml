@@ -17,7 +17,7 @@ keywords:
 universities:
   - name: "清华大学计算机系"
     url: "https://www.cs.tsinghua.edu.cn/info/1023/3001.htm"
-    css_selector: ""
+    css_selector: ""  # 留空则提取整个正文
 
   - name: "北京大学研究生院"
     url: "https://admission.pku.edu.cn/"
@@ -55,17 +55,6 @@ universities:
     url: "https://cs.whu.edu.cn/"
     css_selector: ""
 
-# 邮件通知配置(可选,留空则只输出控制台)
-email:
-  enabled: false
-  smtp_host: ""        # 例如 smtp.qq.com
-  smtp_port: 465
-  smtp_user: ""
-  smtp_pass: ""
-  from_addr: ""
-  to_addrs:
-    - ""
-
 # 爬虫设置
 crawler:
   timeout: 10          # 请求超时(秒)
@@ -73,13 +62,5 @@ crawler:
   delay: 1.0           # 请求间隔(秒),避免触发反爬
   user_agent: "Mozilla/5.0 (compatible; KaoyanMonitor/1.0; +https://github.com/Swcmb/kaoyan-monitor)"
 
-# Webhook机器人通知(可选,留空则不发送)
-webhooks:
-  dingtalk:            # 钉钉机器人
-    url: ""
-    secret: ""
-  wechat_work:         # 企业微信机器人
-    url: ""
-  telegram:            # Telegram机器人
-    bot_token: ""
-    chat_id: ""
+# 哈希存储文件路径(用于检测内容变更)
+hashes_path: "data/hashes.json"

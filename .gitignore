@@ -10,13 +10,9 @@ env/
 ENV/
 
 # 数据与日志
-data/*.db
-data/*.db-journal
+data/hashes.json
 logs/
 *.log
-
-# 敏感配置(包含真实凭证时)
-config/config.local.yaml
 
 # IDE
 .idea/
