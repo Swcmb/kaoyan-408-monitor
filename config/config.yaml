@@ -72,3 +72,14 @@ crawler:
   retry: 1             # 失败重试次数
   delay: 1.0           # 请求间隔(秒),避免触发反爬
   user_agent: "Mozilla/5.0 (compatible; KaoyanMonitor/1.0; +https://github.com/Swcmb/kaoyan-monitor)"
+
+# Webhook机器人通知(可选,留空则不发送)
+webhooks:
+  dingtalk:            # 钉钉机器人
+    url: ""
+    secret: ""
+  wechat_work:         # 企业微信机器人
+    url: ""
+  telegram:            # Telegram机器人
+    bot_token: ""
+    chat_id: ""

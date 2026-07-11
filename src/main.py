@@ -11,10 +11,10 @@ from typing import List
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from src import config as config_mod
-    from src import crawler, comparator, storage, notifier, reporter
+    from src import crawler, comparator, storage, notifier, reporter, differ, webhook
 else:
     from . import config as config_mod
-    from . import crawler, comparator, storage, notifier, reporter
+    from . import crawler, comparator, storage, notifier, reporter, differ, webhook
 
 from src.comparator import ChangeResult
 
@@ -88,6 +88,7 @@ def run_once(config_path: str, db_path: str = "",
 
         text = crawler.extract_text(html, uni.css_selector)
         old_hash = db.get_last_hash(uni.url)
+        old_content = db.get_last_content(uni.url) if old_hash else ""
         result = comparator.compare(
             university=uni.name,
             url=uni.url,
@@ -95,6 +96,13 @@ def run_once(config_path: str, db_path: str = "",
             old_hash=old_hash or "",
             keywords=cfg.keywords,
         )
+
+        # 变更时计算差分摘要
+        if result.is_changed and old_content:
+            _, added_lines = differ.compute_diff(old_content, text)
+            result.diff_summary = differ.summarize_changes(added_lines)
+            logging.info("变更摘要:\n%s", result.diff_summary)
+
         results.append(result)
 
         # 保存快照
@@ -124,6 +132,18 @@ def run_once(config_path: str, db_path: str = "",
     # 发送邮件
     if force_email or cfg.email.enabled:
         notifier.send_email(cfg.email, results)
+
+    # 发送Webhook通知(钉钉/企业微信/Telegram)
+    wh = cfg.webhooks
+    if wh.dingtalk or wh.wechat_work or wh.telegram:
+        webhook.notify_webhooks(
+            {
+                "dingtalk": wh.dingtalk,
+                "wechat_work": wh.wechat_work,
+                "telegram": wh.telegram,
+            },
+            results,
+        )
 
     return results
 

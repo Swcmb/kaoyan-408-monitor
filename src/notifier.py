@@ -40,6 +40,10 @@ def format_console(results: List[ChangeResult]) -> str:
             lines.append("    命中关键词: %s"
                          % (", ".join(r.keyword_hits) or "无"))
             lines.append("    新哈希: %s" % r.new_hash[:16])
+            if r.diff_summary:
+                lines.append("    变更摘要:")
+                for dl in r.diff_summary.splitlines()[:5]:
+                    lines.append("      %s" % dl)
 
     if new:
         lines.append("\n【首次监控】共 %d 项" % len(new))

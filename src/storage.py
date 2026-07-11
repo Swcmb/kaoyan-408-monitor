@@ -78,6 +78,20 @@ class Storage:
             )
             conn.commit()
 
+    def get_last_content(self, url: str) -> Optional[str]:
+        """获取某URL最近一次快照的正文内容(用于差分对比)
+
+        :param url: 目标URL
+        :return: 最近正文,无历史返回None
+        """
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT content FROM snapshots "
+                "WHERE url = ? ORDER BY id DESC LIMIT 1",
+                (url,),
+            ).fetchone()
+        return row[0] if row else None
+
     def get_history(self, url: str, limit: int = 10) -> List[dict]:
         """获取某URL的历史快照列表
 

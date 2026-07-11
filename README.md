@@ -6,8 +6,11 @@
 
 - **极低性能消耗**:纯 Python 标准库 + 3 个轻量依赖,无浏览器、无 Web 框架,内存 <50MB
 - **哈希变更检测**:SHA256 对比正文,精准发现内容变动
+- **内容差分高亮**:difflib 计算变更行,输出差分摘要(V4.0)
 - **关键词扫描**:自动识别 408/22408/自命题/改考 等关键词
-- **多通知方式**:控制台表格输出 + 可选邮件通知(HTML 格式)
+- **多通知方式**:控制台 + 邮件(HTML) + 钉钉/企业微信/Telegram 机器人(V4.0)
+- **静态Web仪表盘**:每次运行生成HTML报告,可部署GitHub Pages(V3.0)
+- **环境变量配置**:支持 CI/Secrets 覆盖配置(V2.0)
 - **零服务器成本**:支持 GitHub Actions 定时运行,或本地 cron
 - **SQLite 快照**:完整保留历史,可回溯任意时点内容
 
@@ -74,16 +77,19 @@ crontab -e
 kaoyan-monitor/
 ├── config/config.yaml      # 院校与关键词配置
 ├── src/
-│   ├── config.py           # 配置加载
+│   ├── config.py           # 配置加载(支持环境变量覆盖)
 │   ├── crawler.py          # 轻量级爬虫(requests+BeautifulSoup)
 │   ├── comparator.py       # 哈希对比与关键词扫描
+│   ├── differ.py           # 内容差分计算(difflib)
 │   ├── storage.py          # SQLite 快照存储
 │   ├── notifier.py         # 控制台+邮件通知
+│   ├── webhook.py          # 钉钉/企业微信/Telegram机器人
+│   ├── reporter.py         # 静态HTML仪表盘生成
 │   └── main.py             # CLI 入口
-├── tests/test_core.py      # 单元测试
+├── tests/test_core.py      # 单元测试(19项)
 ├── scripts/run.sh          # cron 入口脚本
 ├── .github/workflows/      # GitHub Actions 工作流
-└── data/                   # SQLite 数据库(运行时生成)
+└── data/                   # SQLite数据库+HTML报告(运行时生成)
 ```
 
 ## 邮件通知配置
@@ -104,11 +110,38 @@ email:
 
 支持 QQ邮箱、Gmail、Outlook 等常见 SMTP 服务。
 
+## Webhook 机器人通知(V4.0)
+
+在 `config/config.yaml` 中配置,或通过环境变量注入:
+
+```yaml
+webhooks:
+  dingtalk:
+    url: "https://oapi.dingtalk.com/robot/send?access_token=xxx"
+    secret: ""
+  wechat_work:
+    url: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx"
+  telegram:
+    bot_token: "123456:ABC-DEF"
+    chat_id: "your_chat_id"
+```
+
+环境变量:`KAOYAN_DINGTALK_URL` / `KAOYAN_WECHAT_URL` / `KAOYAN_TG_TOKEN` / `KAOYAN_TG_CHAT`
+
 ## 测试
 
 ```bash
 python -m pytest tests/ -v
 ```
+
+## 版本历史
+
+| 版本 | 主要特性 |
+|------|---------|
+| v1.0.0 | 爬虫+哈希检测+关键词扫描+控制台/邮件+SQLite+GitHub Actions |
+| v2.0.0 | 环境变量配置覆盖+日志轮转+扩充院校列表 |
+| v3.0.0 | 静态HTML仪表盘+XSS防护+历史快照展示 |
+| v4.0.0 | 内容差分高亮(difflib)+钉钉/企业微信/Telegram机器人通知 |
 
 ## 性能指标
 
@@ -118,6 +151,7 @@ python -m pytest tests/ -v
 | 单次运行(10个URL) | <30 秒 |
 | 内存占用 | <50 MB |
 | 数据库大小 | ~100 KB/次快照 |
+| 单元测试 | 19 项全部通过 |
 
 ## License
 

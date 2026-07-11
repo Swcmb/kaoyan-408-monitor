@@ -37,12 +37,21 @@ class CrawlerConfig:
 
 
 @dataclass
+class WebhookConfig:
+    """Webhook机器人配置"""
+    dingtalk: dict = field(default_factory=dict)    # {"url": "", "secret": ""}
+    wechat_work: dict = field(default_factory=dict)  # {"url": ""}
+    telegram: dict = field(default_factory=dict)     # {"bot_token": "", "chat_id": ""}
+
+
+@dataclass
 class Config:
     """全局配置"""
     keywords: List[str] = field(default_factory=list)
     universities: List[University] = field(default_factory=list)
     email: EmailConfig = field(default_factory=EmailConfig)
     crawler: CrawlerConfig = field(default_factory=CrawlerConfig)
+    webhooks: WebhookConfig = field(default_factory=WebhookConfig)
     db_path: str = "data/monitor.db"
 
 
@@ -111,9 +120,22 @@ def load_config(config_path: str) -> Config:
         ),
     )
 
+    # 解析webhook配置(支持环境变量覆盖)
+    wh_raw = raw.get("webhooks", {}) or {}
+    ding_url = _env("KAOYAN_DINGTALK_URL", wh_raw.get("dingtalk", {}).get("url", ""))
+    wechat_url = _env("KAOYAN_WECHAT_URL", wh_raw.get("wechat_work", {}).get("url", ""))
+    tg_token = _env("KAOYAN_TG_TOKEN", wh_raw.get("telegram", {}).get("bot_token", ""))
+    tg_chat = _env("KAOYAN_TG_CHAT", wh_raw.get("telegram", {}).get("chat_id", ""))
+    webhooks = WebhookConfig(
+        dingtalk={"url": ding_url, "secret": wh_raw.get("dingtalk", {}).get("secret", "")} if ding_url else {},
+        wechat_work={"url": wechat_url} if wechat_url else {},
+        telegram={"bot_token": tg_token, "chat_id": tg_chat} if tg_token else {},
+    )
+
     return Config(
         keywords=list(raw.get("keywords", [])),
         universities=universities,
         email=email,
         crawler=crawler,
+        webhooks=webhooks,
     )

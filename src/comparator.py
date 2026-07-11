@@ -17,6 +17,7 @@ class ChangeResult:
     new_hash: str = ""
     keyword_hits: List[str] = field(default_factory=list)
     error: str = ""                   # 抓取失败时填充
+    diff_summary: str = ""            # 变更差分摘要(V4.0新增)
 
 
 def compute_hash(text: str) -> str:

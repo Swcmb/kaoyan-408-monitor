@@ -8,7 +8,7 @@ import unittest
 # 让测试能找到 src 模块
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src import comparator, storage, crawler, reporter
+from src import comparator, storage, crawler, reporter, differ
 from src.config import load_config
 
 
@@ -242,6 +242,33 @@ class TestReporter(unittest.TestCase):
             content = f.read()
         self.assertNotIn("<script>alert(1)</script>", content)
         self.assertIn("&lt;script&gt;", content)
+
+
+class TestDiffer(unittest.TestCase):
+    """差分模块测试"""
+
+    def test_compute_diff_detects_addition(self):
+        """应检测到新增行"""
+        diff_text, added = differ.compute_diff("旧内容\n第二行", "旧内容\n第二行\n新增408")
+        self.assertIn("新增408", added)
+
+    def test_compute_diff_no_change(self):
+        """内容相同时diff应为空"""
+        diff_text, added = differ.compute_diff("相同内容", "相同内容")
+        self.assertEqual(added, [])
+        self.assertEqual(diff_text, "")
+
+    def test_summarize_changes_truncates(self):
+        """摘要超过最大长度应截断"""
+        long_lines = ["这是一行很长的内容" * 5 for _ in range(30)]
+        summary = differ.summarize_changes(long_lines, max_chars=100)
+        self.assertLessEqual(len(summary), 150)  # 含截断提示
+        self.assertIn("更多变更", summary)
+
+    def test_summarize_empty(self):
+        """空列表应返回提示"""
+        summary = differ.summarize_changes([])
+        self.assertIn("未检测到", summary)
 
 
 if __name__ == "__main__":
