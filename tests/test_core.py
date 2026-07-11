@@ -8,7 +8,7 @@ import unittest
 # 让测试能找到 src 模块
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src import comparator, storage, crawler
+from src import comparator, storage, crawler, reporter
 from src.config import load_config
 
 
@@ -175,6 +175,73 @@ class TestConfig(unittest.TestCase):
         finally:
             for k in ("KAOYAN_SMTP_USER", "KAOYAN_SMTP_HOST", "KAOYAN_NOTIFY_TO"):
                 os.environ.pop(k, None)
+
+
+class TestReporter(unittest.TestCase):
+    """静态报告生成模块测试"""
+
+    def setUp(self):
+        self.tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+        self.tmp.close()
+        self.store = storage.Storage(self.tmp.name)
+        # 预存一条快照用于历史展示
+        self.store.save_snapshot(
+            url="http://test.com",
+            university_name="测试大学",
+            content_hash="abc123",
+            content="测试内容",
+        )
+
+    def tearDown(self):
+        os.unlink(self.tmp.name)
+        # 清理可能生成的报告文件
+        report_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "data", "test_report.html",
+        )
+        if os.path.exists(report_path):
+            os.unlink(report_path)
+
+    def test_generate_report_html(self):
+        """应生成有效的HTML报告文件"""
+        from src.comparator import ChangeResult
+        results = [
+            ChangeResult(
+                university="测试大学",
+                url="http://test.com",
+                is_changed=True,
+                is_new=False,
+                old_hash="old",
+                new_hash="newhash",
+                keyword_hits=["408"],
+            ),
+        ]
+        out = reporter.generate_report(results, self.store, "data/test_report.html")
+        self.assertTrue(os.path.exists(out))
+        with open(out, "r", encoding="utf-8") as f:
+            content = f.read()
+        self.assertIn("考研院校改考监控仪表盘", content)
+        self.assertIn("测试大学", content)
+        self.assertIn("408", content)
+
+    def test_report_xss_escape(self):
+        """应转义HTML特殊字符,防止XSS"""
+        from src.comparator import ChangeResult
+        results = [
+            ChangeResult(
+                university="<script>alert(1)</script>",
+                url="http://test.com",
+                is_changed=True,
+                is_new=False,
+                new_hash="h",
+                keyword_hits=[],
+            ),
+        ]
+        out = reporter.generate_report(results, self.store, "data/test_report.html")
+        with open(out, "r", encoding="utf-8") as f:
+            content = f.read()
+        self.assertNotIn("<script>alert(1)</script>", content)
+        self.assertIn("&lt;script&gt;", content)
 
 
 if __name__ == "__main__":

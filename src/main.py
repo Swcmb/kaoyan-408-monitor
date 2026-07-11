@@ -11,10 +11,10 @@ from typing import List
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from src import config as config_mod
-    from src import crawler, comparator, storage, notifier
+    from src import crawler, comparator, storage, notifier, reporter
 else:
     from . import config as config_mod
-    from . import crawler, comparator, storage, notifier
+    from . import crawler, comparator, storage, notifier, reporter
 
 from src.comparator import ChangeResult
 
@@ -113,6 +113,13 @@ def run_once(config_path: str, db_path: str = "",
     # 输出报告
     report = notifier.format_console(results)
     print(report)
+
+    # 生成静态HTML仪表盘
+    try:
+        report_path = reporter.generate_report(results, db)
+        logging.info("HTML报告已生成: %s", report_path)
+    except Exception as e:
+        logging.error("报告生成失败: %s", e)
 
     # 发送邮件
     if force_email or cfg.email.enabled:
