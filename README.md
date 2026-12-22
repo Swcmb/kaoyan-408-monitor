@@ -81,4 +81,4 @@ crontab -e
 
 ## License
 
-MIT
+MITNC-1.0
